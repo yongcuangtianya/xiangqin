@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>同城相亲平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 微软雅黑;
+        }
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #0000001a;
+        }
+        .title {
+            text-align: center;
+            color: #e63946;
+            margin-bottom: 20px;
+        }
+        .search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .search button {
+            padding: 10px 20px;
+            background: #e63946;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .user-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .user-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .info {
+            padding: 10px;
+        }
+        .name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .detail {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        .like {
+            background: #f8a5c2;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .chat-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .chat-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+        }
+        .chat-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .chat-btn {
+            padding: 8px 16px;
+            background: #e63946;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">同城相亲平台</h1>
+        <div class="search">
+            <input type="text" placeholder="输入年龄/地区/职业搜索" id="searchInput">
+            <button onclick="searchUser()">搜索</button>
+        </div>
+        <div class="user-list" id="userList"></div>
+    </div>
+
+    <div class="chat-modal" id="chatModal">
+        <div class="chat-content">
+            <h3 id="chatName"></h3>
+            <input type="text" class="chat-input" placeholder="输入消息..." id="chatInput">
+            <button class="chat-btn" onclick="sendMsg()">发送</button>
+            <button class="chat-btn" style="background:#666;margin-left:10px" onclick="closeChat()">关闭</button>
+            <div id="msgList" style="margin-top:10px;max-height:200px;overflow-y:auto"></div>
+        </div>
+    </div>
+
+<script>
+// 模拟用户数据
+const userData = [
+    { name: "李女士", age: 26, city: "北京", job: "教师", img: "https://picum.photos/300/180?random=1" },
+    { name: "张先生", age: 29, city: "上海", job: "程序员", img: "https://picum.photos/300/180?random=2" },
+    { name: "王女士", age: 25, city: "广州", job: "设计师", img: "https://picum.photos/300/180?random=3" },
+    { name: "刘先生", age: 30, city: "深圳", job: "创业者", img: "https://picum.photos/300/180?random=4" },
+    { name: "陈女士", age: 27, city: "杭州", job: "护士", img: "https://picum.photos/300/180?random=5" },
+    { name: "赵先生", age: 28, city: "成都", job: "摄影师", img: "https://picum.photos/300/180?random=6" }
+];
+
+// 渲染用户列表
+function renderList(list) {
+    const userList = document.getElementById("userList");
+    userList.innerHTML = "";
+    list.forEach(user => {
+        const card = document.createElement("div");
+        card.className = "user-card";
+        card.innerHTML = `
+            <img src="${user.img}" alt="${user.name}">
+            <div class="info">
+                <div class="name">${user.name}</div>
+                <div class="detail">${user.age}岁 | ${user.city}</div>
+                <div class="detail">职业: ${user.job}</div>
+                <button class="like" onclick="openChat('${user.name}')">心动</button>
+            </div>
+        `;
+        userList.appendChild(card);
+    });
+}
+
+// 搜索功能
+function searchUser() {
+    const keyword = document.getElementById("searchInput").value.toLowerCase();
+    const filterList = userData.filter(user => 
+        user.name.includes(keyword) || 
+        user.age.toString().includes(keyword) || 
+        user.city.includes(keyword) || 
+        user.job.includes(keyword)
+    );
+    renderList(filterList);
+}
+
+// 打开聊天弹窗
+function openChat(name) {
+    document.getElementById("chatName").innerText = "和 " + name + " 聊天";
+    document.getElementById("chatModal").style.display = "flex";
+}
+
+// 关闭聊天弹窗
+function closeChat() {
+    document.getElementById("chatModal").style.display = "none";
+}
+
+// 发送消息
+function sendMsg() {
+    const input = document.getElementById("chatInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+    const msgList = document.getElementById("msgList");
+    const msgItem = document.createElement("div");
+    msgItem.style.margin = "5px 0";
+    msgItem.innerText = "我: " + msg;
+    msgList.appendChild(msgItem);
+    input.value = "";
+    msgList.scrollTop = msgList.scrollHeight;
+}
+
+// 初始加载
+renderList(userData);
+</script>
+</body>
+</html>
